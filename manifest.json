@@ -1,1 +1,16 @@
+{
+  "name": "Alerta Hídrica Trujillo",
+  "short_name": "Alerta Trujillo",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/414/414974.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
 
