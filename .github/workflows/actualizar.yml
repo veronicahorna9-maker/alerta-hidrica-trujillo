@@ -1,0 +1,31 @@
+name: Actualizar Alerta Hídrica Trujillo
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Ejecutar consulta de lluvias
+        run: python actualizar.py
+
+      - name: Guardar nuevo estado si hubo cambios
+        run: |
+          git config --local user.email "bot@alertahidrica.local"
+          git config --local user.name "Alerta Hidrica Bot"
+          git add estado_trujillo.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto: actualización de lluvias" && git push)
