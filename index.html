@@ -136,24 +136,47 @@
     };
 
     // Definición de los 4 ejes divididos en 3 tramos (de arriba hacia abajo)
+        // Definición de los 4 ejes con trazado afinado calle por calle y cauce real
     const EJES_CONFIG = {
       san_ildefonso: {
         nombre: 'Qda. San Ildefonso',
         tramos: [
           {
             titulo: 'Tramo 1: Cabecera (Origen)',
-            desc: 'Cerros de El Porvenir y Alto Trujillo',
-            coords: [[-8.045, -78.975], [-8.065, -78.995], [-8.078, -79.005]]
+            desc: 'Quebrada alta, cerros de El Porvenir y sector Alto Trujillo',
+            coords: [
+              [-8.0380, -78.9830],
+              [-8.0490, -78.9895],
+              [-8.0595, -78.9950],
+              [-8.0705, -79.0005],
+              [-8.0810, -79.0065]
+            ]
           },
           {
             titulo: 'Tramo 2: Zona Intermedia',
-            desc: 'Río Seco, Cementerio Mampuesto y Av. Miraflores',
-            coords: [[-8.078, -79.005], [-8.095, -79.015], [-8.106, -79.023]]
+            desc: 'Río Seco → Cementerio Mampuesto → Av. Miraflores → Av. América Norte',
+            coords: [
+              [-8.0810, -79.0065],
+              [-8.0885, -79.0110],
+              [-8.0955, -79.0158],
+              [-8.1012, -79.0200],
+              [-8.1058, -79.0235]
+            ]
           },
           {
             titulo: 'Tramo 3: Zona Urbana y Desembocadura',
-            desc: 'Av. España → Av. Larco → Víctor Larco / Buenos Aires',
-            coords: [[-8.106, -79.023], [-8.118, -79.035], [-8.135, -79.055], [-8.148, -79.068]]
+            desc: 'Av. España → Av. Larco → Víctor Larco / Buenos Aires (mar)',
+            coords: [
+              [-8.1058, -79.0235],
+              [-8.1092, -79.0272],
+              [-8.1135, -79.0312],
+              [-8.1158, -79.0338],
+              [-8.1210, -79.0378],
+              [-8.1275, -79.0428],
+              [-8.1345, -79.0482],
+              [-8.1415, -79.0538],
+              [-8.1465, -79.0580]
+            ]
           }
         ]
       },
@@ -163,17 +186,34 @@
           {
             titulo: 'Tramo 1: Cabecera (Origen)',
             desc: 'Cerros de El Milagro y parte alta de La Esperanza',
-            coords: [[-7.995, -79.030], [-8.020, -79.048], [-8.038, -79.060]]
+            coords: [
+              [-7.9850, -79.0350],
+              [-7.9980, -79.0440],
+              [-8.0120, -79.0530],
+              [-8.0250, -79.0620],
+              [-8.0340, -79.0685]
+            ]
           },
           {
             titulo: 'Tramo 2: Zona Intermedia',
-            desc: 'Parque Industrial y sector Wichanzao',
-            coords: [[-8.038, -79.060], [-8.055, -79.075], [-8.070, -79.092]]
+            desc: 'Cruce Panamericana Norte → Parque Industrial → Wichanzao',
+            coords: [
+              [-8.0340, -79.0685],
+              [-8.0420, -79.0750],
+              [-8.0505, -79.0820],
+              [-8.0595, -79.0895],
+              [-8.0675, -79.0965]
+            ]
           },
           {
             titulo: 'Tramo 3: Desembocadura',
-            desc: 'El Trópico, Valdivia y salida hacia Huanchaco',
-            coords: [[-8.070, -79.092], [-8.082, -79.110], [-8.095, -79.125]]
+            desc: 'El Trópico → Valdivia → Huanchaquito / salida al mar',
+            coords: [
+              [-8.0675, -79.0965],
+              [-8.0745, -79.1035],
+              [-8.0815, -79.1105],
+              [-8.0885, -79.1175]
+            ]
           }
         ]
       },
@@ -183,17 +223,32 @@
           {
             titulo: 'Tramo 1: Cabecera (Origen)',
             desc: 'Cerros de Laredo (parte alta)',
-            coords: [[-8.055, -78.905], [-8.072, -78.922], [-8.082, -78.935]]
+            coords: [
+              [-8.0520, -78.9020],
+              [-8.0620, -78.9130],
+              [-8.0715, -78.9235],
+              [-8.0795, -78.9330]
+            ]
           },
           {
             titulo: 'Tramo 2: Zona Intermedia',
-            desc: 'Galindo y sector El Cortijo',
-            coords: [[-8.082, -78.935], [-8.092, -78.948], [-8.100, -78.958]]
+            desc: 'Sector Galindo → El Cortijo',
+            coords: [
+              [-8.0795, -78.9330],
+              [-8.0865, -78.9430],
+              [-8.0925, -78.9520],
+              [-8.0975, -78.9590]
+            ]
           },
           {
             titulo: 'Tramo 3: Descarga al Río Moche',
-            desc: 'Zona urbana de Laredo hasta confluencia con Río Moche',
-            coords: [[-8.100, -78.958], [-8.108, -78.968], [-8.116, -78.975]]
+            desc: 'Zona urbana de Laredo hasta confluencia con el Río Moche',
+            coords: [
+              [-8.0975, -78.9590],
+              [-8.1035, -78.9645],
+              [-8.1095, -78.9690],
+              [-8.1145, -78.9725]
+            ]
           }
         ]
       },
@@ -202,18 +257,37 @@
         tramos: [
           {
             titulo: 'Tramo 1: Cuenca Alta / Ingreso',
-            desc: 'Aportes desde Otuzco/Salpo hacia Quirihuac y Menocucho',
-            coords: [[-8.050, -78.840], [-8.075, -78.875], [-8.095, -78.910]]
+            desc: 'Aportes desde Otuzco/Salpo → Menocucho → Jesús María → Quirihuac',
+            coords: [
+              [-8.0320, -78.8380],
+              [-8.0460, -78.8475],
+              [-8.0590, -78.8570],
+              [-8.0730, -78.8700],
+              [-8.0860, -78.8870],
+              [-8.0950, -78.9040]
+            ]
           },
           {
             titulo: 'Tramo 2: Valle Medio',
-            desc: 'Laredo, Conache y sector Santa Rosa',
-            coords: [[-8.095, -78.910], [-8.115, -78.965], [-8.135, -78.995]]
+            desc: 'Santo Domingo → Laredo Sur → Conache → Santa Rosa',
+            coords: [
+              [-8.0950, -78.9040],
+              [-8.1040, -78.9280],
+              [-8.1110, -78.9500],
+              [-8.1180, -78.9700],
+              [-8.1285, -78.9855],
+              [-8.1380, -78.9965]
+            ]
           },
           {
             titulo: 'Tramo 3: Zona Baja y Desembocadura',
-            desc: 'Puente Moche, Campiña de Moche y salida al mar',
-            coords: [[-8.135, -78.995], [-8.155, -79.015], [-8.172, -79.035]]
+            desc: 'Puente Moche (Panamericana Sur) → Campiña de Moche → mar',
+            coords: [
+              [-8.1380, -78.9965],
+              [-8.1480, -79.0065],
+              [-8.1555, -79.0175],
+              [-8.1630, -79.0350]
+            ]
           }
         ]
       }
