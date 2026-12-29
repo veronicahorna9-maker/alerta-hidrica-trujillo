@@ -3,180 +3,136 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
   <title>Alerta Hídrica Trujillo</title>
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
-    :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --verde: #22c55e;
-      --amarillo: #eab308;
-      --naranja: #f97316;
-      --rojo: #ef4444;
-    }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    body { background: #0f172a; color: #f8fafc; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
     header {
+      background: #0f172a;
       padding: 12px 16px;
-      background: var(--bg);
-      border-bottom: 1px solid #334155;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      border-bottom: 1px solid #1e293b;
       z-index: 1000;
     }
-    header h1 { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
-    .btn-sim {
-      background: #334155; color: #fff; border: none; padding: 7px 12px;
-      border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    .titulo h1 { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .titulo p { font-size: 0.72rem; color: #94a3b8; margin-top: 2px; }
+
+    #btn-simular {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
     }
-    .btn-sim.active { background: var(--rojo); }
+    #btn-simular.activo { background: #dc2626; }
 
     #map { flex: 1; width: 100%; z-index: 1; }
 
-    .drawer {
-      background: var(--panel);
-      border-top: 1px solid #334155;
-      padding: 12px 14px;
-      max-height: 44dvh;
-      overflow-y: auto;
+    .panel-inferior {
+      background: #0f172a;
+      border-top: 1px solid #1e293b;
+      padding: 10px 14px 14px;
       z-index: 1000;
     }
-    .drawer-title {
-      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em;
-      color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+    .panel-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      margin-bottom: 8px;
+      font-weight: 600;
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-    .card {
-      background: #0f172a; border: 1px solid #334155; border-radius: 10px;
-      padding: 10px; cursor: pointer; transition: border-color 0.2s;
+    .tarjetas {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(210px, 1fr));
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
     }
-    .card:hover { border-color: #64748b; }
-    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-    .card-name { font-size: 0.85rem; font-weight: 700; }
+    .tarjeta {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.1s;
+    }
+    .tarjeta:hover { border-color: #64748b; }
+    .tarjeta:active { transform: scale(0.98); }
+
+    .tarjeta-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .tarjeta-nombre { font-size: 0.88rem; font-weight: 700; }
     .badge {
-      font-size: 0.65rem; font-weight: 700; padding: 2px 7px;
-      border-radius: 999px; text-transform: uppercase; color: #0f172a;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
-    .card-meta { font-size: 0.74rem; color: var(--muted); line-height: 1.35; }
+    .badge-normal { background: #16a34a; color: #fff; }
+    .badge-precaucion { background: #eab308; color: #0f172a; }
+    .badge-alto { background: #f97316; color: #fff; }
+    .badge-desborde { background: #dc2626; color: #fff; }
 
-    /* Vista de detalle / recorrido */
-    .detail { display: none; }
-    .detail.open { display: block; }
-    .back-btn {
-      background: none; border: none; color: #38bdf8; font-size: 0.8rem;
-      font-weight: 600; cursor: pointer; margin-bottom: 8px;
-    }
-    .timeline { list-style: none; border-left: 2px solid #475569; margin-left: 8px; padding-left: 16px; }
-    .timeline li { position: relative; margin-bottom: 12px; }
-    .timeline li::before {
-      content: ""; position: absolute; left: -23px; top: 3px;
-      width: 12px; height: 12px; border-radius: 50%; background: var(--dot, #22c55e);
-      border: 2px solid var(--panel);
-    }
-    .t-title { font-size: 0.84rem; font-weight: 700; }
-    .t-desc { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .tarjeta-datos { font-size: 0.74rem; color: #cbd5e1; line-height: 1.4; }
+    .tarjeta-datos strong { color: #f8fafc; }
 
-    /* Animación de flujo activo en el mapa */
-    .flujo-activo { stroke-dasharray: 10 10; animation: fluir 0.8s linear infinite; }
-    @keyframes fluir { to { stroke-dashoffset: -20; } }
+    /* Animación de flujo para alertas activas */
+    .flujo-animado {
+      stroke-dasharray: 12, 10;
+      animation: moverFlujo 1s linear infinite;
+    }
+    @keyframes moverFlujo {
+      to { stroke-dashoffset: -22; }
+    }
   </style>
 </head>
 <body>
-
   <header>
-    <div>
+    <div class="titulo">
       <h1>🌊 Alerta Hídrica Trujillo</h1>
-      <div class="sub" id="status-time">Cargando datos...</div>
+      <p id="ultima-act">Actualizando datos...</p>
     </div>
-    <button class="btn-sim" id="btn-sim" onclick="toggleSimulacion()">Simular</button>
+    <button id="btn-simular">Simular</button>
   </header>
 
   <div id="map"></div>
 
-  <section class="drawer">
-    <div id="lista-vista">
-      <div class="drawer-title">
-        <span>Ejes monitoreados (toca para ver recorrido)</span>
-      </div>
-      <div class="grid" id="cards-container"></div>
-    </div>
-
-    <div id="detalle-vista" class="detail">
-      <button class="back-btn" onclick="cerrarDetalle()">← Volver a todos los ejes</button>
-      <div id="detalle-contenido"></div>
-    </div>
+  <section class="panel-inferior">
+    <div class="panel-label">EJES MONITOREADOS (TOCA PARA VER RECORRIDO)</div>
+    <div class="tarjetas" id="contenedor-tarjetas"></div>
   </section>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    // Registrar Service Worker para modo offline (PWA)
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-
-    const COLORES = {
-      verde: '#22c55e',
-      amarillo: '#eab308',
-      naranja: '#f97316',
-      rojo: '#ef4444'
-    };
-
-    const TEXTOS_NIVEL = {
-      verde: 'Normal',
-      amarillo: 'Precaución',
-      naranja: 'Riesgo alto',
-      rojo: 'Desborde / Activo'
-    };
-
-    // Definición de los 4 ejes divididos en 3 tramos (de arriba hacia abajo)
-        // Definición de los 4 ejes con trazado afinado calle por calle y cauce real
+    // Configuración de los 4 ejes hídricos de Trujillo
     const EJES_CONFIG = {
       san_ildefonso: {
         nombre: 'Qda. San Ildefonso',
         tramos: [
           {
             titulo: 'Tramo 1: Cabecera (Origen)',
-            desc: 'Quebrada alta, cerros de El Porvenir y sector Alto Trujillo',
-            coords: [
-              [-8.0380, -78.9830],
-              [-8.0490, -78.9895],
-              [-8.0595, -78.9950],
-              [-8.0705, -79.0005],
-              [-8.0810, -79.0065]
-            ]
+            desc: 'Quebrada alta, cerros de El Porvenir y Alto Trujillo',
+            coords: [[-8.0380, -78.9830], [-8.0595, -78.9950], [-8.0810, -79.0065]]
           },
           {
             titulo: 'Tramo 2: Zona Intermedia',
             desc: 'Río Seco → Cementerio Mampuesto → Av. Miraflores → Av. América Norte',
-            coords: [
-              [-8.0810, -79.0065],
-              [-8.0885, -79.0110],
-              [-8.0955, -79.0158],
-              [-8.1012, -79.0200],
-              [-8.1058, -79.0235]
-            ]
+            coords: [[-8.0810, -79.0065], [-8.0955, -79.0158], [-8.1058, -79.0235]]
           },
           {
             titulo: 'Tramo 3: Zona Urbana y Desembocadura',
-            desc: 'Av. España → Av. Larco → Víctor Larco / Buenos Aires (mar)',
-            coords: [
-              [-8.1058, -79.0235],
-              [-8.1092, -79.0272],
-              [-8.1135, -79.0312],
-              [-8.1158, -79.0338],
-              [-8.1210, -79.0378],
-              [-8.1275, -79.0428],
-              [-8.1345, -79.0482],
-              [-8.1415, -79.0538],
-              [-8.1465, -79.0580]
-            ]
+            desc: 'Av. España → Av. Larco → Víctor Larco / Buenos Aires',
+            coords: [[-8.1058, -79.0235], [-8.1158, -79.0338], [-8.1345, -79.0482], [-8.1465, -79.0580]]
           }
         ]
       },
@@ -186,34 +142,17 @@
           {
             titulo: 'Tramo 1: Cabecera (Origen)',
             desc: 'Cerros de El Milagro y parte alta de La Esperanza',
-            coords: [
-              [-7.9850, -79.0350],
-              [-7.9980, -79.0440],
-              [-8.0120, -79.0530],
-              [-8.0250, -79.0620],
-              [-8.0340, -79.0685]
-            ]
+            coords: [[-7.9850, -79.0350], [-8.0120, -79.0530], [-8.0340, -79.0685]]
           },
           {
             titulo: 'Tramo 2: Zona Intermedia',
             desc: 'Cruce Panamericana Norte → Parque Industrial → Wichanzao',
-            coords: [
-              [-8.0340, -79.0685],
-              [-8.0420, -79.0750],
-              [-8.0505, -79.0820],
-              [-8.0595, -79.0895],
-              [-8.0675, -79.0965]
-            ]
+            coords: [[-8.0340, -79.0685], [-8.0505, -79.0820], [-8.0675, -79.0965]]
           },
           {
             titulo: 'Tramo 3: Desembocadura',
-            desc: 'El Trópico → Valdivia → Huanchaquito / salida al mar',
-            coords: [
-              [-8.0675, -79.0965],
-              [-8.0745, -79.1035],
-              [-8.0815, -79.1105],
-              [-8.0885, -79.1175]
-            ]
+            desc: 'El Trópico → Valdivia → Huanchaquito',
+            coords: [[-8.0675, -79.0965], [-8.0815, -79.1105], [-8.0885, -79.1175]]
           }
         ]
       },
@@ -223,32 +162,17 @@
           {
             titulo: 'Tramo 1: Cabecera (Origen)',
             desc: 'Cerros de Laredo (parte alta)',
-            coords: [
-              [-8.0520, -78.9020],
-              [-8.0620, -78.9130],
-              [-8.0715, -78.9235],
-              [-8.0795, -78.9330]
-            ]
+            coords: [[-8.0520, -78.9020], [-8.0715, -78.9235], [-8.0795, -78.9330]]
           },
           {
             titulo: 'Tramo 2: Zona Intermedia',
             desc: 'Sector Galindo → El Cortijo',
-            coords: [
-              [-8.0795, -78.9330],
-              [-8.0865, -78.9430],
-              [-8.0925, -78.9520],
-              [-8.0975, -78.9590]
-            ]
+            coords: [[-8.0795, -78.9330], [-8.0925, -78.9520], [-8.0975, -78.9590]]
           },
           {
             titulo: 'Tramo 3: Descarga al Río Moche',
             desc: 'Zona urbana de Laredo hasta confluencia con el Río Moche',
-            coords: [
-              [-8.0975, -78.9590],
-              [-8.1035, -78.9645],
-              [-8.1095, -78.9690],
-              [-8.1145, -78.9725]
-            ]
+            coords: [[-8.0975, -78.9590], [-8.1095, -78.9690], [-8.1145, -78.9725]]
           }
         ]
       },
@@ -257,188 +181,188 @@
         tramos: [
           {
             titulo: 'Tramo 1: Cuenca Alta / Ingreso',
-            desc: 'Aportes desde Otuzco/Salpo → Menocucho → Jesús María → Quirihuac',
-            coords: [
-              [-8.0320, -78.8380],
-              [-8.0460, -78.8475],
-              [-8.0590, -78.8570],
-              [-8.0730, -78.8700],
-              [-8.0860, -78.8870],
-              [-8.0950, -78.9040]
-            ]
+            desc: 'Aportes desde Otuzco/Salpo → Menocucho → Quirihuac',
+            coords: [[-8.0320, -78.8380], [-8.0590, -78.8570], [-8.0860, -78.8870], [-8.0950, -78.9040]]
           },
           {
             titulo: 'Tramo 2: Valle Medio',
             desc: 'Santo Domingo → Laredo Sur → Conache → Santa Rosa',
-            coords: [
-              [-8.0950, -78.9040],
-              [-8.1040, -78.9280],
-              [-8.1110, -78.9500],
-              [-8.1180, -78.9700],
-              [-8.1285, -78.9855],
-              [-8.1380, -78.9965]
-            ]
+            coords: [[-8.0950, -78.9040], [-8.1110, -78.9500], [-8.1285, -78.9855], [-8.1380, -78.9965]]
           },
           {
             titulo: 'Tramo 3: Zona Baja y Desembocadura',
             desc: 'Puente Moche (Panamericana Sur) → Campiña de Moche → mar',
-            coords: [
-              [-8.1380, -78.9965],
-              [-8.1480, -79.0065],
-              [-8.1555, -79.0175],
-              [-8.1630, -79.0350]
-            ]
+            coords: [[-8.1380, -78.9965], [-8.1555, -79.0175], [-8.1630, -79.0350]]
           }
         ]
       }
     };
 
-    // Inicializar mapa centrado en Trujillo
-    const map = L.map('map', { zoomControl: false }).setView([-8.105, -79.015], 12);
-   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '&copy; OpenStreetMap contributors',
-  maxZoom: 19
-}).addTo(map);
+    const ESTILOS_NIVEL = {
+      normal:     { color: '#22c55e', badge: 'NORMAL',            clase: 'badge-normal',     animado: false },
+      precaucion: { color: '#eab308', badge: 'PRECAUCIÓN',        clase: 'badge-precaucion', animado: false },
+      alto:       { color: '#f97316', badge: 'RIESGO ALTO',       clase: 'badge-alto',       animado: true  },
+      desborde:   { color: '#ef4444', badge: 'DESBORDE / ACTIVO', clase: 'badge-desborde',   animado: true  }
+    };
 
+    const DATOS_SIMULACION = {
+      san_ildefonso: { nivel: 'desborde',   ahora: 14.2, h24: 38.5 },
+      el_leon:       { nivel: 'alto',       ahora: 5.8,  h24: 18.0 },
+      san_carlos:    { nivel: 'precaucion', ahora: 1.5,  h24: 6.2  },
+      rio_moche:     { nivel: 'desborde',   ahora: 0.4,  h24: 2.1, sierra: 34.0 }
+    };
 
-    let capasMapa = [];
-    let datosActuales = null;
+    // Inicializar mapa centrado en Trujillo con OpenStreetMap (gratis, sin API Key)
+    const map = L.map('map', { zoomControl: true }).setView([-8.105, -79.015], 12);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
+    }).addTo(map);
+
+    let datosReales = null;
     let modoSimulacion = false;
+    const capasPorEje = {};
 
-    async function cargarDatos() {
-      try {
-        const res = await fetch('./estado_trujillo.json?t=' + Date.now());
-        if (!res.ok) throw new Error('Aún no existe estado_trujillo.json');
-        datosActuales = await res.json();
-        document.getElementById('status-time').textContent = `Actualizado: ${datosActuales.actualizado_peru} (Perú)`;
-      } catch (e) {
-        // Respaldo inicial si aún no corrió GitHub Actions
-        datosActuales = {
-          actualizado_peru: 'Esperando primera ejecución del robot',
-          ejes: {
-            san_ildefonso: { lluvia_actual_mm: 0, acumulado_24h_mm: 0, nivel: 'verde' },
-            el_leon:       { lluvia_actual_mm: 0, acumulado_24h_mm: 0, nivel: 'verde' },
-            san_carlos:    { lluvia_actual_mm: 0, acumulado_24h_mm: 0, nivel: 'verde' },
-            rio_moche:     { lluvia_actual_mm: 0, acumulado_24h_mm: 0, sierra_acumulado_24h_mm: 0, nivel: 'verde' }
-          }
-        };
-        document.getElementById('status-time').textContent = 'Sin datos del robot aún (usa "Simular" para probar)';
+    // Ajusta automáticamente una línea a las calles reales usando OSRM y guarda en caché
+    async function ajustarACalles(coords, capaLinea, retrasoMs) {
+      const clave = 'ruta_osm_v2_' + coords[0].join(',') + '_' + coords[coords.length - 1].join(',');
+      const guardada = localStorage.getItem(clave);
+      if (guardada) {
+        capaLinea.setLatLngs(JSON.parse(guardada));
+        return;
       }
-      renderizar();
+      await new Promise(r => setTimeout(r, retrasoMs));
+      try {
+        const puntos = coords.map(c => `${c[1]},${c[0]}`).join(';');
+        const url = `https://router.project-osrm.org/route/v1/foot/${puntos}?overview=full&geometries=geojson`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.routes && data.routes[0]) {
+          const rutaReal = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+          capaLinea.setLatLngs(rutaReal);
+          localStorage.setItem(clave, JSON.stringify(rutaReal));
+        }
+      } catch (e) {
+        // Si el servidor de rutas no responde, conserva la línea base
+      }
     }
 
-    function obtenerDatosVista() {
-      if (!modoSimulacion) return datosActuales.ejes;
-      return {
-        san_ildefonso: { lluvia_actual_mm: 14.2, acumulado_24h_mm: 38.5, nivel: 'rojo' },
-        el_leon:       { lluvia_actual_mm: 5.8,  acumulado_24h_mm: 18.0, nivel: 'naranja' },
-        san_carlos:    { lluvia_actual_mm: 1.5,  acumulado_24h_mm: 6.2,  nivel: 'amarillo' },
-        rio_moche:     { lluvia_actual_mm: 0.4,  acumulado_24h_mm: 2.1,  sierra_acumulado_24h_mm: 34.0, nivel: 'rojo' }
-      };
+    function normalizarNivel(valor) {
+      const v = String(valor || 'normal').toLowerCase();
+      if (v.includes('desborde') || v.includes('rojo') || v.includes('activo') || v.includes('critico')) return 'desborde';
+      if (v.includes('alto') || v.includes('naranja')) return 'alto';
+      if (v.includes('precaucion') || v.includes('amarillo') || v.includes('alerta')) return 'precaucion';
+      return 'normal';
     }
 
-    function renderizar() {
-      capasMapa.forEach(c => map.removeLayer(c));
-      capasMapa = [];
+    function renderizar(datos) {
+      // Limpiar capas anteriores
+      Object.values(capasPorEje).forEach(grupo => map.removeLayer(grupo));
+      const contenedor = document.getElementById('contenedor-tarjetas');
+      contenedor.innerHTML = '';
 
-      const ejes = obtenerDatosVista();
-      const container = document.getElementById('cards-container');
-      container.innerHTML = '';
+      let contadorRetraso = 0;
 
-      Object.keys(EJES_CONFIG).forEach(clave => {
-        const cfg = EJES_CONFIG[clave];
-        const info = ejes[clave] || { lluvia_actual_mm: 0, acumulado_24h_mm: 0, nivel: 'verde' };
-        const color = COLORES[info.nivel] || COLORES.verde;
-        const esActivo = info.nivel === 'rojo' || info.nivel === 'naranja';
+      Object.entries(EJES_CONFIG).forEach(([id, config]) => {
+        const info = datos[id] || { nivel: 'normal', ahora: 0, h24: 0 };
+        const nivelKey = normalizarNivel(info.nivel);
+        const estilo = ESTILOS_NIVEL[nivelKey];
 
-        // Dibujar tramos en el mapa
-        cfg.tramos.forEach((tramo, idx) => {
-          const line = L.polyline(tramo.coords, {
-            color: color,
-            weight: esActivo ? 6 : 4,
+        const grupo = L.featureGroup().addTo(map);
+        capasPorEje[id] = grupo;
+
+        config.tramos.forEach((tramo) => {
+          const linea = L.polyline(tramo.coords, {
+            color: estilo.color,
+            weight: estilo.animado ? 6 : 5,
             opacity: 0.9,
-            className: esActivo ? 'flujo-activo' : ''
-          }).addTo(map);
+            className: estilo.animado ? 'flujo-animado' : ''
+          }).addTo(grupo);
 
-          line.bindTooltip(`<b>${cfg.nombre}</b><br>${tramo.titulo}<br>${tramo.desc}`);
-          line.on('click', () => abrirDetalle(clave));
-          capasMapa.push(line);
+          linea.bindPopup(`
+            <strong>${config.nombre}</strong><br>
+            <em>${tramo.titulo}</em><br>
+            ${tramo.desc}<br>
+            Estado: <strong>${estilo.badge}</strong>
+          `);
+
+          ajustarACalles(tramo.coords, linea, contadorRetraso * 300);
+          contadorRetraso++;
         });
 
-        // Crear tarjeta en el panel inferior
-        const extraSierra = clave === 'rio_moche' && info.sierra_acumulado_24h_mm !== undefined
-          ? `<br>Sierra (Otuzco): <b>${info.sierra_acumulado_24h_mm} mm</b>`
+        // Crear tarjeta inferior
+        const card = document.createElement('div');
+        card.className = 'tarjeta';
+        const extraSierra = info.sierra !== undefined
+          ? `<br>Sierra (Otuzco): <strong>${info.sierra} mm</strong>`
           : '';
 
-        const card = document.createElement('div');
-        card.className = 'card';
-        card.onclick = () => abrirDetalle(clave);
         card.innerHTML = `
-          <div class="card-head">
-            <span class="card-name">${cfg.nombre}</span>
-            <span class="badge" style="background:${color}">${TEXTOS_NIVEL[info.nivel]}</span>
+          <div class="tarjeta-top">
+            <span class="tarjeta-nombre">${config.nombre}</span>
+            <span class="badge ${estilo.clase}">${estilo.badge}</span>
           </div>
-          <div class="card-meta">
-            Ahora: <b>${info.lluvia_actual_mm} mm/h</b> · 24h: <b>${info.acumulado_24h_mm} mm</b>
-            ${extraSierra}
+          <div class="tarjeta-datos">
+            Ahora: <strong>${info.ahora ?? 0} mm/h</strong> · 24h: <strong>${info.h24 ?? 0} mm</strong>${extraSierra}
           </div>
         `;
-        container.appendChild(card);
+        card.onclick = () => {
+          map.fitBounds(grupo.getBounds(), { padding: [40, 40] });
+        };
+        contenedor.appendChild(card);
       });
     }
 
-    function abrirDetalle(clave) {
-      const cfg = EJES_CONFIG[clave];
-      const info = obtenerDatosVista()[clave];
-      const color = COLORES[info.nivel];
+    async function cargarDatos() {
+      try {
+        const res = await fetch('estado_trujillo.json?t=' + Date.now());
+        const json = await res.json();
+        const fecha = json.actualizado || json.timestamp || json.fecha || 'Reciente';
+        document.getElementById('ultima-act').textContent = `Actualizado: ${fecha}`;
 
-      // Enfocar el mapa en ese eje
-      const todosCoords = cfg.tramos.flatMap(t => t.coords);
-      map.fitBounds(todosCoords, { padding: [30, 30] });
-
-      const extraSierra = clave === 'rio_moche' && info.sierra_acumulado_24h_mm !== undefined
-        ? ` · Cuenca alta (Otuzco): <b>${info.sierra_acumulado_24h_mm} mm (24h)</b>`
-        : '';
-
-      const htmlTramos = cfg.tramos.map((t, i) => `
-        <li style="--dot:${color}">
-          <div class="t-title">${t.titulo}</div>
-          <div class="t-desc">${t.desc}</div>
-        </li>
-      `).join('');
-
-      document.getElementById('detalle-contenido').innerHTML = `
-        <div class="card-head" style="margin-bottom:8px;">
-          <span style="font-size:1rem;font-weight:700;">${cfg.nombre}</span>
-          <span class="badge" style="background:${color}">${TEXTOS_NIVEL[info.nivel]}</span>
-        </div>
-        <div class="card-meta" style="margin-bottom:12px;">
-          Lluvia actual: <b>${info.lluvia_actual_mm} mm/h</b> · Acumulado 24h: <b>${info.acumulado_24h_mm} mm</b>${extraSierra}
-        </div>
-        <ul class="timeline">${htmlTramos}</ul>
-      `;
-
-      document.getElementById('lista-vista').style.display = 'none';
-      document.getElementById('detalle-vista').classList.add('open');
+        // Adaptar formato del JSON generado por actualizar.py
+        const fuente = json.ejes || json;
+        datosReales = {};
+        Object.keys(EJES_CONFIG).forEach((id) => {
+          const item = fuente[id] || {};
+          datosReales[id] = {
+            nivel: item.nivel || item.estado || 'normal',
+            ahora: item.lluvia_actual ?? item.ahora ?? item.mm_h ?? 0,
+            h24: item.lluvia_24h ?? item.h24 ?? item.acumulado_24h ?? 0,
+            sierra: item.sierra_24h ?? item.otuzco_24h ?? item.sierra
+          };
+        });
+        renderizar(datosReales);
+      } catch (e) {
+        document.getElementById('ultima-act').textContent = 'Sin conexión a datos en vivo';
+        renderizar({
+          san_ildefonso: { nivel: 'normal', ahora: 0, h24: 0 },
+          el_leon: { nivel: 'normal', ahora: 0, h24: 0 },
+          san_carlos: { nivel: 'normal', ahora: 0, h24: 0 },
+          rio_moche: { nivel: 'normal', ahora: 0, h24: 0, sierra: 0 }
+        });
+      }
     }
 
-    function cerrarDetalle() {
-      document.getElementById('detalle-vista').classList.remove('open');
-      document.getElementById('lista-vista').style.display = 'block';
-      map.setView([-8.105, -79.015], 12);
-    }
-
-    function toggleSimulacion() {
+    document.getElementById('btn-simular').addEventListener('click', () => {
       modoSimulacion = !modoSimulacion;
-      const btn = document.getElementById('btn-sim');
-      btn.classList.toggle('active', modoSimulacion);
-      btn.textContent = modoSimulacion ? 'Salir de simulación' : 'Simular';
-      cerrarDetalle();
-      renderizar();
+      const btn = document.getElementById('btn-simular');
+      if (modoSimulacion) {
+        btn.textContent = 'Salir de simulación';
+        btn.classList.add('activo');
+        renderizar(DATOS_SIMULACION);
+      } else {
+        btn.textContent = 'Simular';
+        btn.classList.remove('activo');
+        if (datosReales) renderizar(datosReales);
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
     }
 
     cargarDatos();
   </script>
 </body>
 </html>
-
