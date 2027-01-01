@@ -1,5 +1,5 @@
 {
-  "actualizado_peru": "2026-12-31 23:46:24",
+  "actualizado_peru": "2027-01-01 00:45:40",
   "ejes": {
     "san_ildefonso": {
       "nombre": "Quebrada San Ildefonso",
@@ -22,8 +22,8 @@
     "rio_moche": {
       "nombre": "Río Moche (incluye Cuenca Alta)",
       "lluvia_actual_mm": 0.0,
-      "acumulado_24h_mm": 11.3,
-      "sierra_acumulado_24h_mm": 11.5,
+      "acumulado_24h_mm": 11.2,
+      "sierra_acumulado_24h_mm": 12.7,
       "nivel": "amarillo"
     }
   }
