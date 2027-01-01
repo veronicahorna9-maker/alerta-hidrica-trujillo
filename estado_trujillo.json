@@ -1,28 +1,28 @@
 {
-  "actualizado_peru": "2027-01-01 10:38:46",
+  "actualizado_peru": "2027-01-01 11:35:18",
   "ejes": {
     "san_ildefonso": {
       "nombre": "Quebrada San Ildefonso",
       "lluvia_actual_mm": 0.1,
-      "acumulado_24h_mm": 6.2,
+      "acumulado_24h_mm": 5.9,
       "nivel": "amarillo"
     },
     "el_leon": {
       "nombre": "Quebrada El León",
       "lluvia_actual_mm": 0.0,
-      "acumulado_24h_mm": 2.3,
+      "acumulado_24h_mm": 2.1,
       "nivel": "verde"
     },
     "san_carlos": {
       "nombre": "Quebrada San Carlos",
       "lluvia_actual_mm": 0.1,
-      "acumulado_24h_mm": 6.2,
+      "acumulado_24h_mm": 5.9,
       "nivel": "amarillo"
     },
     "rio_moche": {
       "nombre": "Río Moche (incluye Cuenca Alta)",
-      "lluvia_actual_mm": 0.2,
-      "acumulado_24h_mm": 9.2,
+      "lluvia_actual_mm": 0.3,
+      "acumulado_24h_mm": 9.3,
       "sierra_acumulado_24h_mm": 9.5,
       "nivel": "amarillo"
     }
